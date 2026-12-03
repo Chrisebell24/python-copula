@@ -107,7 +107,7 @@ jobs:
           python-version: "3.12"
 
       # Targets and smoke test come from [tool.cibuildwheel] in pyproject.toml.
-      - uses: pypa/cibuildwheel@v3
+      - uses: pypa/cibuildwheel@v3.4
 
       - name: No wheel may carry a bare linux tag
         if: matrix.os == 'ubuntu-latest'
