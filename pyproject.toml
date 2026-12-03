@@ -92,6 +92,31 @@ include = [
 # toolchain is missing the hook warns and leaves a pure-Python wheel.
 [tool.hatch.build.hooks.custom]
 
+# Release wheels are built by cibuildwheel (see .github/workflows/release.yml):
+# PyPI rejects binary wheels tagged with the generic `linux_x86_64`, so Linux
+# builds run inside the official manylinux images and come out tagged
+# `manylinux_*`. The same build hook compiles the extension everywhere; the
+# extension stays optional, and users on platforms without a wheel install the
+# sdist and build it themselves.
+[tool.cibuildwheel]
+build = "cp310-* cp311-* cp312-* cp313-*"
+skip = ["*-musllinux_*", "*-win32", "*_i686", "*_ppc64le", "*_s390x"]
+# Smoke-test every wheel: the package must import, and the compiled extension
+# must be present inside it (catching, among other things, a build that
+# silently degraded to pure Python). Single line on purpose: cibuildwheel runs
+# this through cmd.exe on Windows, where a backslash-newline is not a
+# continuation.
+test-command = "python -c \"import rcopula; from rcopula.special import mvtnorm; assert mvtnorm.native_available(), 'extension missing from the wheel'; print('wheel smoke test ok', rcopula.__version__)\""
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64"]
+
+[tool.cibuildwheel.macos]
+archs = ["arm64"]
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+
 [tool.pytest.ini_options]
 # `pythonpath` keeps the suite runnable even if the editable install is
 # stale, and makes `pytest` behave the same as `python -m pytest`.
