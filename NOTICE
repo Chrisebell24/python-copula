@@ -76,6 +76,22 @@ Primary references implemented
   estimating regular vine copulae and application to financial returns.
   *Computational Statistics & Data Analysis* 59, 52–69.
 
+Compiled numerical kernels
+--------------------------
+
+`cpp/rcopula_native.cpp` implements two published algorithms from their original
+sources; no SciPy source code is copied into this project.
+
+- **Normal CDF.** The complementary error function uses Stephen L. Moshier's
+  Cephes rational approximations (Cephes Math Library, 1984-1992; the same
+  published coefficients SciPy carries under its BSD licence). The pure-Python
+  path calls `scipy.special.ndtr`, which uses the same algorithm.
+- **Inverse normal CDF.** Wichura, M. J. (1988). Algorithm AS 241: The
+  Percentage Points of the Normal Distribution. *Applied Statistics* 37(3),
+  477-484. The published AS241 coefficients are used; SciPy's `ndtri` uses a
+  different but equally accurate implementation, so the two paths agree to
+  floating-point roundoff rather than bit-for-bit.
+
 Bundled datasets
 ----------------
 

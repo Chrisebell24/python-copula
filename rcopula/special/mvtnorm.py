@@ -30,12 +30,19 @@ Owen, D. B. (1956). Tables for computing bivariate normal probabilities.
 
 from __future__ import annotations
 
+import os
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.special import gammaln, ndtr, ndtri, owens_t
 from scipy.stats import chi2, qmc
 
-__all__ = ["bvn_cdf", "mvn_cdf", "mvt_cdf", "tvn_cdf"]
+try:  # optional compiled accelerator; its absence is a supported configuration
+    import rcopula._native as _native
+except ImportError:  # pragma: no cover - toolchain-less installs take this path
+    _native = None
+
+__all__ = ["bvn_cdf", "mvn_cdf", "mvt_cdf", "native_available", "tvn_cdf"]
 
 #: Sobol points (2**k) used by the Genz-Bretz integrator.
 _QMC_LOG2_POINTS = 16
@@ -66,6 +73,69 @@ _SCALED_LIMIT_CAP = 1e8
 #: empirically: 60 beats 300 on *both* accuracy and speed, because the
 #: integrand is smooth enough that extra nodes only accumulate roundoff.
 _TVN_NODES = 60
+
+#: Elements per block when the trivariate integral is vectorised over rows.
+#: 2**21 doubles is 16 MB; the block only bounds memory for very large inputs.
+_TVN_VECTOR_BLOCK = 2**21
+
+#: Default cap on threads used by the compiled Genz kernel. Large batches are
+#: independent row by row, so this is pure throughput, not a change in result.
+#: ``n_threads=1`` disables threading; ``RCOPULA_THREADS`` overrides the cap.
+_DEFAULT_THREAD_CAP = 8
+
+
+def native_available() -> bool:
+    """Return whether the compiled acceleration module is importable.
+
+    The package installs and runs correctly without it; every kernel then uses
+    the pure-Python implementation. This function is for diagnostics, tests and
+    benchmarks, not for controlling behaviour.
+
+    Returns
+    -------
+    bool
+        ``True`` if ``rcopula._native`` was compiled and loaded, else ``False``.
+    """
+    return _native is not None
+
+
+def _resolve_threads(n_threads: int | None) -> int:
+    """Resolve the thread count for one compiled-kernel call.
+
+    An explicit ``n_threads`` wins; otherwise ``RCOPULA_THREADS`` (if set to a
+    positive integer) wins; otherwise the cap is ``min(8, CPU cores)``. Results
+    are identical for every thread count, so this only affects wall-clock time.
+
+    Parameters
+    ----------
+    n_threads : int or None
+        Requested thread count, or ``None`` to use the default policy.
+
+    Returns
+    -------
+    int
+        A thread count of at least 1.
+
+    Raises
+    ------
+    ValueError
+        If ``n_threads`` is given but is not a positive integer.
+    """
+    if n_threads is not None:
+        value = int(n_threads)
+        if value < 1:
+            raise ValueError(f"n_threads must be at least 1, got {n_threads}")
+        return value
+    raw = os.environ.get("RCOPULA_THREADS")
+    if raw:
+        try:
+            value = int(raw)
+        except ValueError:
+            value = 0
+        if value >= 1:
+            return value
+    cores = _native.hardware_concurrency() if _native is not None else 1
+    return max(1, min(_DEFAULT_THREAD_CAP, cores))
 
 
 def bvn_cdf(h: ArrayLike, k: ArrayLike, rho: float) -> NDArray[np.float64]:
@@ -259,21 +329,31 @@ def tvn_cdf(upper: ArrayLike, corr: ArrayLike) -> NDArray[np.float64]:
 
     nodes, weights = np.polynomial.legendre.leggauss(_TVN_NODES)
     out = np.empty(x.shape[0])
-    for i, (a, b, c) in enumerate(x):
+    # The conditioning window differs per row, so vectorise over rows in blocks:
+    # the per-node bivariate CDFs then evaluate in large batches instead of in
+    # 60-element slices repeated once per row. The arithmetic on each row is
+    # unchanged, so the result is bit-identical to the per-row loop.
+    block = max(1, _TVN_VECTOR_BLOCK // _TVN_NODES)
+    normaliser = np.sqrt(2.0 * np.pi)
+    for start in range(0, x.shape[0], block):
+        rows = x[start : start + block]
+        c_raw = rows[:, 2]
         # phi(t) is negligible below -8.5 (Phi(-8.5) ~ 1e-17); keep a window
         # below c as well, for the case where c is itself far into the tail.
-        lo = min(-8.5, c - 8.0)
+        lo = np.minimum(-8.5, c_raw - 8.0)
         # phi(t) is equally negligible above 8.5, so the window stops there:
         # spreading the nodes up to a huge c (a Student-t limit at tiny df can
         # be 1e40) would step straight over the mass near zero.
-        c = min(c, 8.5)
-        if c <= lo:
-            out[i] = 0.0
-            continue
-        t = 0.5 * (c - lo) * nodes + 0.5 * (c + lo)
-        w = 0.5 * (c - lo) * weights
-        inner = bvn_cdf((a - r13 * t) / s1, (b - r23 * t) / s2, partial)
-        out[i] = float(np.sum(w * np.exp(-0.5 * t * t) / np.sqrt(2.0 * np.pi) * inner))
+        c = np.minimum(c_raw, 8.5)
+        half = 0.5 * (c - lo)
+        t = half[:, None] * nodes[None, :] + (0.5 * (c + lo))[:, None]
+        w = half[:, None] * weights[None, :]
+        inner = bvn_cdf(
+            (rows[:, 0, None] - r13 * t) / s1, (rows[:, 1, None] - r23 * t) / s2, partial
+        )
+        values = np.sum(w * np.exp(-0.5 * t * t) / normaliser * inner, axis=1)
+        values[c <= lo] = 0.0
+        out[start : start + block] = values
     return out
 
 
@@ -311,6 +391,7 @@ def mvn_cdf(
     corr: ArrayLike,
     *,
     n_points: int | None = None,
+    n_threads: int | None = None,
 ) -> NDArray[np.float64]:
     r"""Return the probability that ``d`` correlated standard normals all fall below given limits.
 
@@ -336,6 +417,11 @@ def mvn_cdf(
     n_points : int or None, default None
         Number of quasi-Monte-Carlo points, used only when ``d >= 4``.
         ``None`` means ``2**16``.
+    n_threads : int or None, default None
+        Thread count for the compiled Genz kernel, used only when ``d >= 4``
+        and the extension is available. ``None`` uses ``min(8, CPU cores)``,
+        overridable with the ``RCOPULA_THREADS`` environment variable; ``1``
+        disables threading. Results are bit-identical for every thread count.
 
     Returns
     -------
@@ -352,8 +438,9 @@ def mvn_cdf(
     Notes
     -----
     Deterministic: repeated calls with the same arguments return bit-identical
-    results. ``d = 2`` is exact and ``d = 3`` is accurate to about 1e-14;
-    ``d >= 4`` carries a QMC error of roughly 1e-8 at the default point count.
+    results, including across different ``n_threads`` values. ``d = 2`` is exact
+    and ``d = 3`` is accurate to about 1e-14; ``d >= 4`` carries a QMC error of
+    roughly 1e-8 at the default point count.
 
     Examples
     --------
@@ -378,7 +465,7 @@ def mvn_cdf(
         raise ValueError(f"upper has {x.shape[1]} columns but corr is {d}x{d}")
 
     if not np.all(np.isfinite(x)):
-        return _handle_infinite_limits(x, r, n_points)
+        return _handle_infinite_limits(x, r, n_points, n_threads)
 
     if d == 1:
         return ndtr(x[:, 0])
@@ -387,11 +474,14 @@ def mvn_cdf(
     if d == 3:
         return tvn_cdf(x, r)
 
-    return _mvn_cdf_qmc(x, r, n_points)
+    return _mvn_cdf_qmc(x, r, n_points, n_threads)
 
 
 def _handle_infinite_limits(
-    x: NDArray[np.float64], r: NDArray[np.float64], n_points: int | None
+    x: NDArray[np.float64],
+    r: NDArray[np.float64],
+    n_points: int | None,
+    n_threads: int | None = None,
 ) -> NDArray[np.float64]:
     """Reduce rows with infinite upper limits to a lower-dimensional problem.
 
@@ -400,23 +490,37 @@ def _handle_infinite_limits(
     this explicitly matters because ``C(u, 1, ..., 1) = u`` -- the defining
     margin property -- sends every other coordinate to ``+inf``, and the
     quadrature routines cannot integrate to an infinite endpoint.
+
+    Rows sharing the same set of constrained coordinates are handled in one
+    call. That keeps the per-row Python recursion out of the hot path and lets
+    the compiled Genz kernel parallelise the whole group at once; the result is
+    identical to evaluating each row separately.
     """
     out = np.empty(x.shape[0])
-    for i, row in enumerate(x):
-        if np.any(row == -np.inf) or np.any(np.isnan(row)):
-            out[i] = 0.0
+    bad = np.any((x == -np.inf) | np.isnan(x), axis=1)
+    out[bad] = 0.0
+    good = np.flatnonzero(~bad)
+    if good.size == 0:
+        return out
+
+    patterns = x[good] != np.inf
+    groups, inverse = np.unique(patterns, axis=0, return_inverse=True)
+    for k, keep in enumerate(groups):
+        members = good[inverse == k]
+        columns = np.flatnonzero(keep)
+        if columns.size == 0:
+            out[members] = 1.0
             continue
-        keep = np.flatnonzero(row != np.inf)
-        if keep.size == 0:
-            out[i] = 1.0
-        else:
-            sub = r[np.ix_(keep, keep)]
-            out[i] = float(mvn_cdf(row[keep][None, :], sub, n_points=n_points)[0])
+        sub = r[np.ix_(columns, columns)]
+        out[members] = mvn_cdf(x[members][:, columns], sub, n_points=n_points, n_threads=n_threads)
     return out
 
 
 def _mvn_cdf_qmc(
-    x: NDArray[np.float64], r: NDArray[np.float64], n_points: int | None
+    x: NDArray[np.float64],
+    r: NDArray[np.float64],
+    n_points: int | None,
+    n_threads: int | None = None,
 ) -> NDArray[np.float64]:
     """Genz separation-of-variables on a scrambled Sobol sequence, for d >= 4."""
     n = int(n_points) if n_points else 2**_QMC_LOG2_POINTS
@@ -424,15 +528,23 @@ def _mvn_cdf_qmc(
     sampler = qmc.Sobol(d=d - 1, scramble=True, seed=_QMC_SEED)
     w = sampler.random(n)
 
+    # Genz's variable reordering: integrating the most tightly constrained
+    # coordinate first makes the inner conditional masses least variable,
+    # which is where nearly all the QMC error comes from. Sorting per row is
+    # cheap next to the integration itself and buys about two digits.
+    order = np.argsort(x, axis=1)
+    upper = np.take_along_axis(x, order, axis=1)
+    # One batched Cholesky instead of one call per row: the gufunc runs the
+    # same LAPACK ``potrf`` on each permuted matrix, so every factor is
+    # bit-identical to the per-row loop it replaces.
+    chol = np.linalg.cholesky(r[order[:, :, None], order[:, None, :]])
+
+    if _native is not None:
+        return np.asarray(_native.genz_batch(upper, chol, w, _resolve_threads(n_threads)))
+
     out = np.empty(x.shape[0])
-    for j, row in enumerate(x):
-        # Genz's variable reordering: integrating the most tightly constrained
-        # coordinate first makes the inner conditional masses least variable,
-        # which is where nearly all the QMC error comes from. Sorting per row is
-        # cheap next to the integration itself and buys about two digits.
-        order = np.argsort(row)
-        chol = np.linalg.cholesky(r[np.ix_(order, order)])
-        out[j] = _genz_transform(row[order], chol, w).mean()
+    for j in range(x.shape[0]):
+        out[j] = _genz_transform(upper[j], chol[j], w).mean()
     return out
 
 
@@ -442,6 +554,7 @@ def mvt_cdf(
     df: float,
     *,
     n_points: int | None = None,
+    n_threads: int | None = None,
 ) -> NDArray[np.float64]:
     r"""Return the probability that a ``d``-dimensional Student-t vector falls below given limits.
 
@@ -472,6 +585,11 @@ def mvt_cdf(
         Number of quasi-Monte-Carlo points, used only when ``d >= 4``
         (``d <= 3`` uses a fixed Gauss-Legendre rule). ``None`` means
         ``2**16``.
+    n_threads : int or None, default None
+        Thread count for the compiled Genz kernel, used only when ``d >= 4``
+        and the extension is available. ``None`` uses ``min(8, CPU cores)``,
+        overridable with the ``RCOPULA_THREADS`` environment variable; ``1``
+        disables threading. Results are bit-identical for every thread count.
 
     Returns
     -------
@@ -607,11 +725,22 @@ def mvt_cdf(
     scale = np.sqrt(chi2.ppf(np.clip(w[:, 0], 1e-16, 1.0 - 1e-16), df) / df)
     rest = w[:, 1:]
 
+    # Same batched reordering and factorisation as the plain kernel above:
+    # one sort, one gather, one batched Cholesky, bit-identical per row.
+    order = np.argsort(x, axis=1)
+    upper = np.take_along_axis(x, order, axis=1)
+    chol = np.linalg.cholesky(r[order[:, :, None], order[:, None, :]])
+
+    if _native is not None:
+        return np.asarray(
+            _native.genz_scaled_batch(
+                upper, chol, rest, scale, _resolve_threads(n_threads), _SCALED_LIMIT_CAP
+            )
+        )
+
     out = np.empty(x.shape[0])
-    for j, row in enumerate(x):
-        order = np.argsort(row)
-        chol = np.linalg.cholesky(r[np.ix_(order, order)])
-        out[j] = _genz_transform_scaled(row[order], chol, rest, scale).mean()
+    for j in range(x.shape[0]):
+        out[j] = _genz_transform_scaled(upper[j], chol[j], rest, scale).mean()
     return out
 
 

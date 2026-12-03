@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 PYTEST := .venv/bin/pytest
 
-.PHONY: help venv install test test-fast test-slow golden lint fmt typecheck docs docs-build clean
+.PHONY: help venv install test test-fast test-slow test-bench bench golden lint fmt typecheck docs docs-build clean
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -22,6 +22,12 @@ test-fast:  ## Run everything except the slow Monte-Carlo studies
 
 test-slow:  ## Run only the slow bootstrap / level studies
 	$(PYTEST) -q -m slow
+
+test-bench:  ## Run the opt-in performance assertions
+	$(PYTEST) -q --run-benchmarks tests/test_benchmarks.py
+
+bench:  ## Run the benchmark workloads and print medians
+	$(PY) benchmarks/run.py --repeat 3
 
 golden:  ## Regenerate golden fixtures from R (requires R + the copula package)
 	bash tools/rgolden/run_all.sh

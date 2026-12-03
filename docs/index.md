@@ -37,6 +37,12 @@ print(res.summary())  # estimate, standard error, z, p-value, AIC, BIC
   family and ranks them, reporting the tail dependence next to each score.
 - Families missing elsewhere under one API: Joe, AMH, Plackett, FGM,
   Marshall–Olkin, Galambos, Hüsler–Reiss, Tawn, t-EV, Fréchet bounds.
+- **A reproducible multivariate normal/Student-t CDF, with an optional compiled
+  kernel.** `scipy`'s equivalent is not deterministic; every CDF here returns
+  the same number on every call and thread count, and when a C++ toolchain is
+  present at install time the `d >= 4` Genz transform runs multithreaded
+  natively — a 1000-row evaluation at `d = 5` drops from seconds to a third of
+  a second.
 
 ## The one number to take away
 
