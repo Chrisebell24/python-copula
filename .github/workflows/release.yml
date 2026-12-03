@@ -17,6 +17,13 @@
 #
 # The environment names matter: PyPI checks them, and GitHub lets you attach a
 # manual approval to the `pypi` one so a real release cannot happen by accident.
+#
+# Wheels are built by cibuildwheel, not in the runner's default environment:
+# PyPI rejects binary wheels carrying the generic `linux_x86_64` tag, so the
+# Linux builds must run inside the official manylinux images (configured in
+# pyproject.toml under [tool.cibuildwheel]). The sdist comes from the ordinary
+# build so `pip install rcopula` still compiles the extension anywhere a
+# wheel is missing.
 name: release
 
 on:
@@ -37,8 +44,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build the wheel and sdist
+  sdist:
+    name: Build the sdist on a tested tree
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,10 +69,10 @@ jobs:
           python -m ruff check .
           python -m mypy rcopula
 
-      - name: Build
+      - name: Build the sdist
         run: |
           python -m pip install build twine
-          python -m build
+          python -m build --sdist
           python -m twine check dist/*
 
       # Guard against the commonest release mistake: a tag that does not match
@@ -82,12 +89,42 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dist
+          name: sdist
           path: dist/
+
+  wheels:
+    name: cibuildwheel (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Targets and smoke test come from [tool.cibuildwheel] in pyproject.toml.
+      - uses: pypa/cibuildwheel@v3
+
+      - name: No wheel may carry a bare linux tag
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          if ls wheelhouse/*linux_x86_64.whl 2>/dev/null | grep -v manylinux; then
+            echo "a wheel carries the generic linux_x86_64 tag, which PyPI rejects" >&2
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
 
   testpypi:
     name: Publish to TestPyPI
-    needs: build
+    needs: [sdist, wheels]
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
     runs-on: ubuntu-latest
     environment:
@@ -98,15 +135,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dist
+          pattern: "*"
           path: dist/
+          merge-multiple: true
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
 
   pypi:
     name: Publish to PyPI
-    needs: build
+    needs: [sdist, wheels]
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
     runs-on: ubuntu-latest
     environment:
@@ -117,8 +155,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dist
+          pattern: "*"
           path: dist/
+          merge-multiple: true
+      - name: Inventory what is about to be published
+        run: ls -la dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
 
   github-release:

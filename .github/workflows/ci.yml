@@ -87,7 +87,7 @@ jobs:
       # extension inside it — the configuration toolchain-less users get.
       - name: Confirm RCOPULA_NO_NATIVE yields a pure wheel
         run: |
-          RCOPULA_NO_NATIVE=1 pip wheel --no-deps --no-build-isolation -w dist-fallback .
+          RCOPULA_NO_NATIVE=1 pip wheel --no-deps -w dist-fallback .
           python - <<'EOF'
           import glob, zipfile
           wheel = glob.glob("dist-fallback/*.whl")[0]

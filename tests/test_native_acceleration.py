@@ -411,9 +411,13 @@ def test_build_config_declares_the_hook_and_ships_the_sources() -> None:
     Dropping either entry silently degrades every install to pure Python, which
     nothing else in the suite would notice on a machine with a toolchain.
     """
+    import sys
     from pathlib import Path
 
-    import tomllib
+    if sys.version_info >= (3, 11):
+        import tomllib
+    else:  # tomli is the backport; the dev extra carries it on 3.10
+        import tomli as tomllib
 
     root = Path(__file__).resolve().parents[1]
     with (root / "pyproject.toml").open("rb") as fh:
