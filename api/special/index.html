@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -868,6 +868,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#rcopula.special.mvtnorm.native_available" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        native_available
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rcopula.special.mvtnorm.bvn_cdf" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1246,6 +1257,17 @@
   
     <nav class="md-nav" aria-label="mvtnorm">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rcopula.special.mvtnorm.native_available" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        native_available
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#rcopula.special.mvtnorm.bvn_cdf" class="md-nav__link">
@@ -1749,7 +1771,7 @@ generator.</p>
                 <code>rng</code>
             </td>
             <td>
-                  <code><span title="numpy.random.Generator">Generator</span></code>
+                  <code>Generator</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -1907,7 +1929,7 @@ for small <code>p</code>, and an inversion-based shortcut otherwise.</p>
                 <code>rng</code>
             </td>
             <td>
-                  <code><span title="numpy.random.Generator">Generator</span></code>
+                  <code>Generator</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2089,7 +2111,7 @@ asymptote and correcting with a short monotone search.</p>
                 <code>rng</code>
             </td>
             <td>
-                  <code><span title="numpy.random.Generator">Generator</span></code>
+                  <code>Generator</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2285,7 +2307,7 @@ frailty.</p>
                 <code>rng</code>
             </td>
             <td>
-                  <code><span title="numpy.random.Generator">Generator</span></code>
+                  <code>Generator</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2456,6 +2478,52 @@ Owen, D. B. (1956). Tables for computing bivariate normal probabilities.
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="rcopula.special.mvtnorm.native_available" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">native_available</span>
+
+
+<a href="#rcopula.special.mvtnorm.native_available" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">native_available</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return whether the compiled acceleration module is importable.</p>
+<p>The package installs and runs correctly without it; every kernel then uses
+the pure-Python implementation. This function is for diagnostics, tests and
+benchmarks, not for controlling behaviour.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>True</code> if <code>rcopula._native</code> was compiled and loaded, else <code>False</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-function">
 
@@ -2834,7 +2902,7 @@ instead.</p>
 
 
 <a href="#rcopula.special.mvtnorm.mvn_cdf" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">mvn_cdf</span><span class="p">(</span><span class="n">upper</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">corr</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">mvn_cdf</span><span class="p">(</span><span class="n">upper</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">corr</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">n_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2913,6 +2981,25 @@ coordinate's constraint; <code>-inf</code> (or <code>nan</code>) gives probabili
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>n_threads</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Thread count for the compiled Genz kernel, used only when <code>d &gt;= 4</code>
+and the extension is available. <code>None</code> uses <code>min(8, CPU cores)</code>,
+overridable with the <code>RCOPULA_THREADS</code> environment variable; <code>1</code>
+disables threading. Results are bit-identical for every thread count.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -2961,7 +3048,7 @@ coordinate's constraint; <code>-inf</code> (or <code>nan</code>) gives probabili
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="numpy.linalg.LinAlgError">LinAlgError</span></code>
+                  <code>LinAlgError</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2976,8 +3063,9 @@ coordinate's constraint; <code>-inf</code> (or <code>nan</code>) gives probabili
 <details class="note" open>
   <summary>Notes</summary>
   <p>Deterministic: repeated calls with the same arguments return bit-identical
-results. <code>d = 2</code> is exact and <code>d = 3</code> is accurate to about 1e-14;
-<code>d &gt;= 4</code> carries a QMC error of roughly 1e-8 at the default point count.</p>
+results, including across different <code>n_threads</code> values. <code>d = 2</code> is exact
+and <code>d = 3</code> is accurate to about 1e-14; <code>d &gt;= 4</code> carries a QMC error of
+roughly 1e-8 at the default point count.</p>
 </details>
 
 <p><span class="doc-section-title">Examples:</span></p>
@@ -3008,7 +3096,7 @@ results. <code>d = 2</code> is exact and <code>d = 3</code> is accurate to about
 
 
 <a href="#rcopula.special.mvtnorm.mvt_cdf" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">mvt_cdf</span><span class="p">(</span><span class="n">upper</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">corr</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">mvt_cdf</span><span class="p">(</span><span class="n">upper</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">corr</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">n_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3099,6 +3187,25 @@ restrict it, and t copulas are routinely fitted with fractional <code>df</code>.
                 <p>Number of quasi-Monte-Carlo points, used only when <code>d &gt;= 4</code>
 (<code>d &lt;= 3</code> uses a fixed Gauss-Legendre rule). <code>None</code> means
 <code>2**16</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>n_threads</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Thread count for the compiled Genz kernel, used only when <code>d &gt;= 4</code>
+and the extension is available. <code>None</code> uses <code>min(8, CPU cores)</code>,
+overridable with the <code>RCOPULA_THREADS</code> environment variable; <code>1</code>
+disables threading. Results are bit-identical for every thread count.</p>
               </div>
             </td>
             <td>
@@ -4763,10 +4870,10 @@ be non-zero) but taken from the same cached row in one go.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       

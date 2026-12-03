@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -939,6 +939,12 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"rcop
   family and ranks them, reporting the tail dependence next to each score.</li>
 <li>Families missing elsewhere under one API: Joe, AMH, Plackett, FGM,
   Marshall–Olkin, Galambos, Hüsler–Reiss, Tawn, t-EV, Fréchet bounds.</li>
+<li><strong>A reproducible multivariate normal/Student-t CDF, with an optional compiled
+  kernel.</strong> <code>scipy</code>'s equivalent is not deterministic; every CDF here returns
+  the same number on every call and thread count, and when a C++ toolchain is
+  present at install time the <code>d &gt;= 4</code> Genz transform runs multithreaded
+  natively — a 1000-row evaluation at <code>d = 5</code> drops from seconds to a third of
+  a second.</li>
 </ul>
 <h2 id="the-one-number-to-take-away">The one number to take away<a class="headerlink" href="#the-one-number-to-take-away" title="Permanent link">&para;</a></h2>
 <p>Two copulas fitted to the same data, with the <strong>same Kendall's τ</strong>, disagree
@@ -1029,10 +1035,10 @@ no R source was read to write this package. See <code>NOTICE</code> and <code>CO
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.sections", "navigation.top", "content.code.copy", "toc.follow"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.sections", "navigation.top", "content.code.copy", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       

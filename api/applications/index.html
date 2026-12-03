@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -4968,7 +4968,7 @@ discarded.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5170,7 +5170,7 @@ unnormalised total in currency units.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5369,7 +5369,7 @@ is reused for every position.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5585,7 +5585,7 @@ is reused for every position.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5654,7 +5654,7 @@ exactly <code>d</code> entries.</p>
   <p>Each position's contribution is its <strong>average loss conditional on the
 portfolio being in its own tail</strong>, weighted by exposure:</p>
 <p>.. math::
-    \mathrm{ES}<em _text_portfolio="\text{portfolio">i = w_i\,\mathbb{E}[L_i \mid L</em>
+    \mathrm{ES}<em _text_portfolio>i = w_i\,\mathbb{E}[L_i \mid L</em>
                     \ge \mathrm{VaR}_\alpha].}</p>
 <p>Contributions sum exactly to portfolio ES, which is what makes the Euler
 rule the standard allocation: capital charged to desks adds up to the
@@ -6195,7 +6195,7 @@ outside <code>(0, 1)</code>.</p>
 <details class="note" open>
   <summary>Notes</summary>
   <p>.. math::
-    \mathrm{MES}<em _text_firm="\text{firm">\alpha = \mathbb{E}[L</em>
+    \mathrm{MES}<em _text_firm>\alpha = \mathbb{E}[L</em>
                           \mid L_{\text{system}} \ge \mathrm{VaR}_\alpha].}</p>
 <p>The conditioning runs the opposite way to CoVaR -- MES asks what a firm
 loses in a crisis, CoVaR asks what a firm's distress does to the system --
@@ -6337,7 +6337,7 @@ kept when each stressed factor lies within <code>level +/- band</code>.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6600,7 +6600,7 @@ probabilities.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6779,7 +6779,7 @@ is <code>spread / (1 - recovery)</code>). A single number applies to every name.
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6987,7 +6987,7 @@ result always lies in <code>[0, 1]</code>.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -7669,7 +7669,7 @@ single number applies to every name.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -8071,7 +8071,7 @@ satisfy <code>0 &lt;= attachment &lt; detachment &lt;= 1</code>.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -10142,7 +10142,7 @@ weights <code>1 / d</code>.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -10403,7 +10403,7 @@ normalised to performance).</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -10631,7 +10631,7 @@ and any copula can be used.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -11337,7 +11337,7 @@ flattens.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -11590,7 +11590,7 @@ with quoted index options.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -12697,7 +12697,7 @@ distribution is used for every asset.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -12906,7 +12906,7 @@ a <code>target_return</code> above what any allowed portfolio can earn).</p>
   <summary>Notes</summary>
   <p>Rockafellar &amp; Uryasev (2000) showed that minimising</p>
 <p>.. math::
-    \mathrm{CVaR}<em z="z">\alpha(w) = \min</em>\ z +
+    \mathrm{CVaR}<em z>\alpha(w) = \min</em>\ z +
         \frac{1}{(1-\alpha)n}\sum_i \bigl(-r_i^{\top}w - z\bigr)^{+}</p>
 <p>is a linear program in :math:<code>(w, z, s)</code> once returns are given as
 scenarios. That makes it exact and fast -- no gradient descent, no local
@@ -13898,7 +13898,7 @@ Ignored for a DataFrame. <code>None</code> names the columns <code>x0, x1, ...</
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+                  <code>DataFrame</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -16197,7 +16197,7 @@ filtered historical simulation.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -16348,7 +16348,7 @@ simple returns compound them instead (simulate and use
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -16531,7 +16531,7 @@ estimate, especially at high <code>alpha</code>.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -20369,7 +20369,7 @@ the copula the previous ones implied.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -20532,7 +20532,7 @@ proportionally higher cost.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -23380,7 +23380,7 @@ any other (continuous) margin is simply passed through its <code>cdf</code>.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -24169,7 +24169,7 @@ produce non-negative integers.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -24370,7 +24370,7 @@ operational-risk standard.</p>
                 <code>random_state</code>
             </td>
             <td>
-                  <code>(<span title="int">int</span>, <span title="numpy.random.Generator">Generator</span> or None)</code>
+                  <code>(<span title="int">int</span>, Generator or None)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -25298,10 +25298,10 @@ formed; with the default <code>maturity=1</code> the two coincide.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
