@@ -349,13 +349,23 @@ def cor_spearman(x: ArrayLike) -> NDArray[np.float64]:
     """
     arr = np.asarray(x, dtype=np.float64)
     d = arr.shape[1]
-    # scipy.stats.spearmanr collapses to a scalar for exactly two columns, so
-    # build the matrix explicitly rather than special-casing the shape.
-    out = np.eye(d)
-    for i in range(d):
-        for j in range(i + 1, d):
-            out[i, j] = out[j, i] = stats.spearmanr(arr[:, i], arr[:, j]).statistic
-    return out
+    if d < 2:
+        return np.eye(d)
+    # Spearman's rho is the Pearson correlation of the column ranks, so rank
+    # once and correlate the whole matrix at once instead of calling
+    # ``spearmanr`` on every pair: for 40 columns that is 780 Python calls
+    # against one matrix product. Average ranks match ``spearmanr``'s tie
+    # handling, and a constant (or NaN-bearing) column yields NaN exactly as
+    # scipy does.
+    ranks = np.empty_like(arr)
+    for j in range(d):
+        ranks[:, j] = stats.rankdata(arr[:, j])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        corr = np.asarray(np.atleast_2d(np.corrcoef(ranks, rowvar=False)), dtype=np.float64)
+    # The per-pair route never computes the diagonal, so it is always 1 even for
+    # a constant or NaN-bearing column; keep that convention.
+    np.fill_diagonal(corr, 1.0)
+    return corr
 
 
 def beta_n(u: ArrayLike) -> float:

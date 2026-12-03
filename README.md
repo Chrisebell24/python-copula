@@ -355,6 +355,40 @@ The full translation table, an API reference, and the notes on where R is the
 less accurate side are in the [documentation](https://chrisebell24.github.io/python-copula/)
 (`make docs` to read it locally).
 
+## Performance
+
+The expensive path in a copula analysis is the multivariate normal/t CDF at
+`d >= 4`: Genz's separation-of-variables transform evaluates the normal CDF and
+its inverse tens of millions of times per call, and every observation row is
+independent. `rcopula` ships an **optional compiled kernel** for exactly that
+loop. When the build finds a C++ toolchain and `pybind11`, the wheel includes
+`rcopula._native` and splits rows across threads; when it does not, the package
+installs as pure Python and the same functions use the reference implementation.
+The compiled kernel performs identical arithmetic per row, so **results are
+bit-identical for any thread count** and unchanged relative to the Python path
+to floating-point roundoff.
+
+- `mvn_cdf` / `mvt_cdf` accept `n_threads`; the default is `min(8, CPU cores)`,
+  and `RCOPULA_THREADS` overrides it. `RCOPULA_NO_NATIVE=1` forces the fallback.
+- On a 36-core host with the default 8 threads, 1000 rows at `d = 5` fall from
+  ~3.8 s to ~0.35 s; `GaussianCopula.cdf` on the same data from ~4.1 s to
+  ~0.38 s.
+- Other loops were vectorised without a compiler: `tvn_cdf` and `mvt_cdf` at
+  `d = 3`, the infinite-limit path, and `cor_spearman` (2000 x 40 columns:
+  ~217 ms -> ~5 ms). Those changes are bit-identical to the per-row loops.
+
+A benchmark harness ships with the package:
+
+```bash
+python benchmarks/run.py                 # all workloads
+python benchmarks/run.py --group mvtnorm --json timings.json
+python benchmarks/run.py --no-native --compare timings.json
+```
+
+`make bench` runs the default set. Performance assertions are opt-in
+(`pytest --run-benchmarks`) because timings depend on the machine; the
+equivalence tests run every time.
+
 ## How parity is verified
 
 R's RNG cannot be matched bit-for-bit by NumPy, so verification splits in two:

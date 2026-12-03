@@ -1,10 +1,12 @@
 [build-system]
-requires = ["hatchling"]
+# pybind11 and setuptools are needed only by the optional C++ fast path
+# (hatch_build.py). A build without a compiler falls back to pure Python.
+requires = ["hatchling", "pybind11>=2.10", "setuptools>=68"]
 build-backend = "hatchling.build"
 
 [project]
 name = "rcopula"
-version = "0.5.1"
+version = "0.6.0"
 description = "Copula modelling in Python: a full-featured replication of R's `copula` package."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -50,6 +52,7 @@ dev = [
     "matplotlib>=3.7",
     "ruff==0.16.10",
     "mypy==2.3.0",
+    "types-setuptools>=70",
 ]
 docs = [
     "mkdocs>=1.6",
@@ -72,7 +75,22 @@ packages = ["rcopula"]
 artifacts = ["rcopula/py.typed"]
 
 [tool.hatch.build.targets.sdist]
-include = ["rcopula", "tests", "examples", "tools", "README.md", "LICENSE", "NOTICE"]
+include = [
+    "rcopula",
+    "tests",
+    "examples",
+    "tools",
+    "benchmarks",
+    "cpp",
+    "hatch_build.py",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+]
+
+# Compile the optional C++ acceleration module during wheel builds. When the
+# toolchain is missing the hook warns and leaves a pure-Python wheel.
+[tool.hatch.build.hooks.custom]
 
 [tool.pytest.ini_options]
 # `pythonpath` keeps the suite runnable even if the editable install is
@@ -84,6 +102,7 @@ markers = [
     "golden: parity tests against R-generated golden fixtures",
     "slow: long-running (bootstrap / Monte-Carlo level studies)",
     "network: reaches the internet; skipped unless --run-network is passed",
+    "benchmark: performance measurements; skipped unless --run-benchmarks is passed",
 ]
 filterwarnings = ["error::RuntimeWarning"]
 
@@ -108,4 +127,10 @@ plugins = []
 
 [[tool.mypy.overrides]]
 module = ["scipy.*", "matplotlib.*", "pandas.*", "mpmath.*"]
+ignore_missing_imports = true
+
+# The compiled acceleration module is optional and has no stub file; treat it
+# as dynamically typed when present and as absent when the build skipped it.
+[[tool.mypy.overrides]]
+module = ["rcopula._native"]
 ignore_missing_imports = true

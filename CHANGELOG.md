@@ -3,6 +3,79 @@
 Dates are ISO. Pre-1.0 the API may change; breaking changes are listed first in
 each release.
 
+## 0.6.0 — 2026-12-02
+
+### Added
+
+- **Optional compiled acceleration for the multivariate normal and Student-t
+  CDFs.** When a C++ toolchain and ``pybind11`` are present, the wheel compiles
+  ``rcopula._native``: Genz's separation-of-variables transform at ``d >= 4``
+  runs in a compiled kernel that splits independent rows across threads. The
+  pure-Python implementation remains the fallback when no toolchain is
+  available (``RCOPULA_NO_NATIVE=1`` also forces it), and every function keeps
+  its Python path.
+- **Benchmark harness.** ``python benchmarks/run.py`` measures a registry of
+  representative workloads, writes JSON with machine metadata, and compares two
+  runs with ``--compare``. ``make bench`` is the shortcut. Performance
+  assertions live in ``tests/test_benchmarks.py`` behind the ``benchmark``
+  marker and the new ``--run-benchmarks`` pytest option; harness correctness
+  tests run always.
+- **Equivalence suite.** ``tests/test_native_acceleration.py`` checks the
+  compiled kernel against the Python reference, thread-count invariance,
+  determinism, and the vectorised Python kernels against their per-row oracles.
+- ``rcopula.special.mvtnorm.native_available()`` reports whether the compiled
+  extension was built and imported — for diagnostics and tests, not for
+  switching behaviour.
+
+### Changed
+
+- ``mvn_cdf`` and ``mvt_cdf`` accept ``n_threads``. ``None`` uses
+  ``min(8, CPU cores)``, overridable with ``RCOPULA_THREADS``; ``1`` disables
+  threading. Results are bit-identical for every thread count.
+- ``cor_spearman`` ranks each column once and correlates the whole matrix at
+  once instead of calling ``spearmanr`` per pair; ties, constant columns, NaN
+  and infinities behave exactly as before, including the unit diagonal.
+- ``tvn_cdf`` vectorises the conditioning integral over rows in blocks, and
+  ``_handle_infinite_limits`` evaluates rows sharing a constrained-coordinate
+  pattern in one call. Both are bit-identical to the previous per-row loops.
+- ``pyproject.toml`` gains the ``benchmark`` marker and the ``custom`` hatch
+  build hook; ``cpp/``, ``hatch_build.py`` and ``benchmarks/`` are included in
+  the sdist, and the ``dev`` extra gains ``types-setuptools`` so
+  ``hatch_build.py`` type-checks cleanly.
+- CI guards the fast path: the lint job asserts on every pull request that the
+  editable install actually built the extension (the build hook otherwise
+  degrades to pure Python with only a warning, which would silently turn every
+  install slow), and the new ``benchmark`` job proves the extension builds on
+  Linux, verifies that ``RCOPULA_NO_NATIVE=1`` produces a pure ``py3-none-any``
+  wheel with no extension inside, runs the harness tests, and uploads the
+  benchmark timings as an artifact.
+- The compiled kernel's normal quantile function now uses Wichura's second
+  tail rational over its full published range. It previously switched to a
+  crude square-root approximation for ``p`` below ``~1e-317`` (quantiles
+  deeper than about ``-37.7``), where it missed scipy by up to ``0.12``;
+  both now agree to ``7e-15`` even at denormal ``p``. Library results are
+  unaffected — the Genz transform clips its arguments at ``1e-16`` — but the
+  exposed ``normal_ppf`` diagnostic is accurate to the end of the double
+  range.
+- The per-row Cholesky factorisation inside ``mvn_cdf``/``mvt_cdf`` at
+  ``d >= 4`` is one batched call instead of a Python loop. ``numpy``'s gufunc
+  runs the same LAPACK routine per matrix, so every factor and every result is
+  bit-identical.
+
+### Performance
+
+Measured on a 36-core Apple Silicon host with the default 8 threads. The
+fallback numbers are from the same machine with ``--no-native``.
+
+- ``GaussianCopula.cdf`` (1000 rows, d=5): ~4.1 s -> ~0.38 s.
+- ``mvn_cdf`` (1000 rows, d=5): ~3.8 s -> ~0.35 s; d=8 (500 rows): ~3.5 s ->
+  ~0.34 s.
+- ``mvt_cdf`` (300 rows, d=5, df=5): ~1.4 s -> ~0.15 s.
+- ``mvn_cdf`` with 15% infinite limits (1000 rows, d=5): ~2.8 s -> ~0.28 s.
+- ``tvn_cdf`` (1000 rows, d=3): ~25 ms -> ~6 ms; ``mvt_cdf`` d=3 (500 rows):
+  ~3.1 s -> ~0.4 s.
+- ``cor_spearman`` (2000 rows x 40 columns): ~217 ms -> ~5 ms.
+
 ## 0.5.1 — 2026-10-09
 
 ### Fixed

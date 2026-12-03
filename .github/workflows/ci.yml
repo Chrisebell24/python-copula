@@ -19,6 +19,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
+      # The build hook degrades to pure Python with only a warning, so a broken
+      # hook would keep every later step green. Assert it here, on every PR.
+      - name: Confirm the editable install built the extension
+        run: |
+          python - <<'EOF'
+          from rcopula.special import mvtnorm
+          assert mvtnorm.native_available(), "editable install did not build the C++ extension"
+          print("native extension present")
+          EOF
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy rcopula
@@ -55,6 +64,46 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev,plots]"
       - run: pytest -q -m slow
+
+  benchmark:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,plots]"
+      # This job proves the compiled fast path actually builds on Linux; the
+      # test matrix above runs the suite either way (native or fallback).
+      - name: Confirm the native extension built
+        run: |
+          python - <<'EOF'
+          from rcopula.special import mvtnorm
+          assert mvtnorm.native_available(), "compiled extension did not build"
+          print("native extension built")
+          EOF
+      # And the fallback build path must produce a pure-Python wheel with no
+      # extension inside it — the configuration toolchain-less users get.
+      - name: Confirm RCOPULA_NO_NATIVE yields a pure wheel
+        run: |
+          RCOPULA_NO_NATIVE=1 pip wheel --no-deps --no-build-isolation -w dist-fallback .
+          python - <<'EOF'
+          import glob, zipfile
+          wheel = glob.glob("dist-fallback/*.whl")[0]
+          assert "py3-none-any" in wheel, f"fallback wheel is not pure: {wheel}"
+          names = zipfile.ZipFile(wheel).namelist()
+          assert not any(name.endswith(".so") for name in names), names
+          print("fallback wheel is pure:", wheel)
+          EOF
+      # Harness correctness only. Timing assertions are opt-in because shared
+      # CI runners are noisy.
+      - run: pytest -q tests/test_benchmarks.py
+      - run: python benchmarks/run.py --repeat 1 --json benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-timings
+          path: benchmark.json
 
   docs:
     runs-on: ubuntu-latest
